@@ -156,16 +156,17 @@ Before releasing or outputting frontend code, run through the following checklis
 | 8 | Responsive Integrity | Does it reflow cleanly across Mobile (375px), Tablet (768px), and Desktop (1280px)? | [ ] |
 
 ### 7.1 Bounded Visual Critique & Taste Audit Loop
-Inspired by structured frontend critique methodologies (`impeccable` and `taste-skill`), run an explicit post-implementation visual/DOM critique when building user-facing screens—while strictly preventing runaway token burn:
-- **Pass Cap (Hard Limit = 2–3 Passes):** Run at most **2 critique-and-fix passes** (3 only for flagship landing pages). Never loop indefinitely chasing subjective micro-tweaks.
-- **Concrete Defect Rubric:** Score only verifiable defects: typography hierarchy collisions, contrast failures (< 4.5:1 / < 3:1), inconsistent spacing rhythm, missing 5-state coverage, broken dark-mode controls, and layout overflow on `375px` / `768px` / `1280px`.
+Inspired by structured frontend critique methodologies (`impeccable`, `taste-skill`, and `heydamir/unslop`), run an explicit post-implementation visual/DOM critique when building user-facing screens—while strictly preventing runaway token burn:
+- **Pass Cap (Hard Limit = 2–3 Passes):** Run at most **2 ordered critique-and-fix passes** (`spacing & layout` → `typography & color` → `motion & states`; 3 passes only for flagship landing pages). Never loop indefinitely chasing subjective micro-tweaks.
+- **Concrete Defect Rubric:** Score only verifiable defects: AI clichés (purple-glow text, uniform card soup, generic gradients), typography hierarchy collisions, contrast failures (< 4.5:1 / < 3:1), inconsistent spacing rhythm, missing 5-state coverage, broken dark-mode controls, and layout overflow on `375px` / `768px` / `1280px`.
 - **Independent Verification:** Pair rule-based self-checks with real browser inspection (rendered layout, hover/focus states, console zero-error check) rather than grading solely against the same prompt's rules.
 
 ### 7.2 Project `DESIGN.md` Contract & Curated Reference Stack
-- **Upfront `DESIGN.md`:** For multi-screen apps or bespoke landing pages, create or load a concise project `DESIGN.md` (brand archetype, 3-tier color/type tokens, spacing rhythm, motion rules, banned patterns) before generating components so all screens stay visually coherent.
+- **Upfront `DESIGN.md`:** For multi-screen apps or bespoke landing pages, create or load a concise project `DESIGN.md` (brand archetype, domain-matched 3-tier color/type tokens, spacing rhythm, motion rules, banned patterns) before generating components so all screens stay visually coherent.
+- **Brand Mark & Icon Discipline:** When creating logos or app icons, follow geometric SVG construction with optical balance and export full favicon/app-icon suites (`kaankiziltug/logo-design-skill` methodology) rather than shipping raw raster AI blobs.
 - **Curated Reference & Component Ecosystems (Tool-Agnostic):**
-  - **Agent-Ready Design Systems:** `meta/astryx` (150+ accessible React components + CLI), `shadcn/ui`.
-  - **Bespoke Components & Motion:** `21st.dev`, `Motion Primitives`, `Aceternity UI`, `Magic UI`, `Anime.js`, `mapcn`.
+  - **Agent-Ready Design Systems & Databases:** `meta/astryx` (150+ accessible React components + CLI), `shadcn/ui`, `nextlevelbuilder/ui-ux-pro-max-skill` (domain palettes & font pairings).
+  - **Bespoke Components & Motion:** `21st.dev`, `Motion Primitives`, `Aceternity UI`, `Magic UI`, `Anime.js`, `mapcn`, `patch-gg/pixelfx` (retro pixel effects).
   - **Design Inspiration & Tokens:** `Component Gallery`, `Refero Styles`, `Minimal Gallery`, `Uiverse`.
 
 ### 7.3 Post-Hydration Reference Inspection Protocol
