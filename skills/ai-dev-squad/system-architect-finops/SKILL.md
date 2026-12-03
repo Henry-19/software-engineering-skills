@@ -63,3 +63,7 @@ Use the exact template in `references/architecture-finops-template.md`:
    - *Rule:* Mark `risk: trivial` (`branch: skip`) ONLY for deterministic boilerplate/config that cannot fail. Mark all DB, Auth, API, and UI phases `standard` or `critical` (`branch: phase/XX-<slug>`).
    - *Rule:* Always include a penultimate phase: `Localhost Verification & Preview` (`http://localhost:<PORT>`) before `Production Deploy`.
 5. **Just-In-Time Prerequisite Schedule:** Table (`Tool / Key / Account | Where to Get (URL/CLI) | .env Key | Needed Before Phase`).
+
+### FinOps Edge & Open-Source SaaS Replacement Playbook
+- **Cloudflare Edge Zero-Egress Stack (Default MVP FinOps Option):** Evaluate `Cloudflare Pages` ($0 static hosting), `Workers` (sub-2ms edge compute), `D1` (edge SQLite), and `R2` (zero-egress object storage) against Netlify/Vercel/AWS S3 to cut hosting/egress bills up to ~80%. Explicitly document **vendor lock-in and paid enterprise add-on boundaries** before committing.
+- **Zero-SaaS-Tax Open-Source Replacements (Docker-Compose First):** When replacing recurring SaaS subscriptions, prefer vetted MIT/Apache self-hostable tools (`n8n-io/n8n` for Zapier, `PostHog/posthog` for Mixpanel, `calcom/cal.com` for Calendly, `documenso/documenso` for DocuSign, `formbricks/formbricks` for Typeform, `twentyhq/twenty` for Salesforce, `AppFlowy-IO/AppFlowy` for Notion, `firecrawl/firecrawl` for web-to-Markdown)—only when self-hosting ops overhead is lower than the SaaS tier.
