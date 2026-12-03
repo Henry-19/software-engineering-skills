@@ -156,7 +156,10 @@ Before releasing or outputting frontend code, run through the following checklis
 | 8 | Responsive Integrity | Does it reflow cleanly across Mobile (375px), Tablet (768px), and Desktop (1280px)? | [ ] |
 
 ### 7.1 Bounded Visual Critique & Taste Audit Loop
-Inspired by structured frontend critique methodologies (`impeccable`, `taste-skill`, and `heydamir/unslop`), run an explicit post-implementation visual/DOM critique when building user-facing screens—while strictly preventing runaway token burn:
+Inspired by structured frontend critique methodologies (`pbakaus/impeccable`, `Leonxlnx/taste-skill`, `emilkowalski/skills`, `kwakseongjae/oh-my-design`):
+- **Steering Vocabulary:** Use explicit aesthetic directives during critique passes — `polish` (tighten spacing, borders, alignment), `bolder` (increase typographic/contrast hierarchy), `critique` (list concrete visual defects), and `audit` (verify WCAG AA, 5 states, and token compliance with zero hardcoded hex leaks).
+- **Brand `DESIGN.md` Anchor:** For multi-screen apps, lock typography, color tokens, surface elevation, and motion curves in a root `DESIGN.md` before coding screens so every component stays visually coherent.
+- **Emil Kowalski Motion Restraint:** Keep UI transitions fast (`150–250ms`), interruptible, and physically grounded (`transform`/`opacity` only); never animate layout properties (`width`, `height`, `top`, `left`) or add decorative bounce to utility controls.
 - **Pass Cap (Hard Limit = 2–3 Passes):** Run at most **2 ordered critique-and-fix passes** (`spacing & layout` → `typography & color` → `motion & states`; 3 passes only for flagship landing pages). Never loop indefinitely chasing subjective micro-tweaks.
 - **Concrete Defect Rubric:** Score only verifiable defects: AI clichés (purple-glow text, uniform card soup, generic gradients), typography hierarchy collisions, contrast failures (< 4.5:1 / < 3:1), inconsistent spacing rhythm, missing 5-state coverage, broken dark-mode controls, and layout overflow on `375px` / `768px` / `1280px`.
 - **Independent Verification:** Pair rule-based self-checks with real browser inspection (rendered layout, hover/focus states, console zero-error check) rather than grading solely against the same prompt's rules.
