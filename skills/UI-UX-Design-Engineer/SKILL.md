@@ -120,6 +120,7 @@ Every feature or view must explicitly account for all 5 states:
   - Modals / Drawers: `300ms cubic-bezier(0.16, 1, 0.3, 1)`
 - **Reduced Motion:** Always respect `@media (prefers-reduced-motion: reduce)` by falling back to instant opacity crossfades.
 - **Choreographed Entrance & Scroll-Reveal:** Stagger hero copy (`110ms`, `230ms`, `340ms`) and grid cards (`4n+2..4`), and use an `IntersectionObserver` hook with a `data-motion-seen` attribute so newly scrolled cards reveal once without re-triggering. Animate only GPU-composited `transform` and `opacity` properties.
+- **Live In-Browser Motion Tuning:** Only when a project already uses `Anime.js v5` with complex timelines, use its official in-browser visual editor for two-way code sync instead of guessing keyframes; never add `Anime.js` or unpinned `npx` tools speculatively.
 - **Media Upload & Preview UX:** When supporting file uploads (images/videos), pair URL inputs with direct file-picker buttons, per-field loading spinners, inline previews (supporting both `<video controls>` for uploaded files and `<iframe>` for embeds), and `onloadedmetadata` auto-extraction for media duration.
 
 ### 5.1 Motion Reverse-Engineering & Frame-by-Frame Verification Loop
@@ -137,6 +138,7 @@ When replicating or refining a reference animation (from a screen recording, GIF
 3. **Keyboard Navigability:** Full logical Tab order, Escape closes modals/menus, Enter/Space triggers buttons and accordion toggles.
 4. **Screen Reader Support:** Explicit `aria-label` on icon-only buttons, `aria-expanded` on collapsibles, `aria-live="polite"` for dynamic notifications.
 5. **Color Independence:** Never use color alone to convey information (e.g., pairing a red error state with an alert icon and text label).
+6. **Mobile-First Container & Media Height Guard:** Constrain primary editorial/landing containers to a sane max-width (`<= 1200px`) and avoid fixed `height` on image or card wrappers (use `aspect-*` or `min-h-*`) so text never overflows or clips on `375px` mobile viewports.
 
 ---
 
@@ -169,8 +171,8 @@ Inspired by structured frontend critique methodologies (`pbakaus/impeccable`, `L
 - **Brand Mark & Icon Discipline:** When creating logos or app icons, follow geometric SVG construction with optical balance and export full favicon/app-icon suites (`kaankiziltug/logo-design-skill` methodology) rather than shipping raw raster AI blobs.
 - **Curated Reference & Component Ecosystems (Tool-Agnostic):**
   - **Agent-Ready Design Systems & Databases:** `meta/astryx` (150+ accessible React components + CLI), `shadcn/ui`, `nextlevelbuilder/ui-ux-pro-max-skill` (domain palettes & font pairings).
-  - **Bespoke Components & Motion:** `21st.dev`, `Motion Primitives`, `Aceternity UI`, `Magic UI`, `Anime.js`, `mapcn`, `patch-gg/pixelfx` (retro pixel effects).
-  - **Design Inspiration & Tokens:** `Component Gallery`, `Refero Styles`, `Minimal Gallery`, `Uiverse`.
+  - **Bespoke Components & Motion:** `21st.dev`, `Motion Primitives`, `Aceternity UI`, `Magic UI`, `Anime.js`, `mapcn`, `patch-gg/pixelfx` (retro pixel effects), `wheresryan22/anatomy` (interactive isometric SVG/WebGL system diagrams when explicitly needed).
+  - **Design Inspiration & Tokens:** `Component Gallery`, `Refero Styles`, `Minimal Gallery`, `Uiverse` (see `reports/toolbox.md` for additional UI/font galleries).
 
 ### 7.3 Post-Hydration Reference Inspection Protocol
 When studying a live reference URL to build an inspired layout or migrate an owned site (distilled from `JCodesMore/ai-website-cloner-template`):
