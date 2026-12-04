@@ -1,0 +1,65 @@
+{
+  "name": "deepseek-cli",
+  "version": "1.0.0",
+  "description": "Deterministic CLI harness for delegating heavy summarization, drafting, and preliminary review to DeepSeek API.",
+  "entrypoint": "python scripts/deepseek_cli.py",
+  "auth": {
+    "env_var": "DEEPSEEK_API_KEY",
+    "resolution_order": ["process_env", ".env", ".env.local", "windows_hkcu_environment"]
+  },
+  "exit_codes": {
+    "0": "success",
+    "2": "invalid_arguments_or_missing_file",
+    "3": "missing_api_key",
+    "4": "api_or_network_error"
+  },
+  "commands": [
+    {
+      "name": "digest",
+      "summary": "Compress a large file, terminal log, or diff into a concise JSON digest.",
+      "mutates_state": false,
+      "flags": ["--file", "--stdin", "--focus", "--model", "--max-tokens", "--max-input-chars", "--dry-run", "--json"],
+      "examples": [
+        "python scripts/deepseek_cli.py digest --file logs/build.log --focus \"find failing tests\" --json",
+        "git diff | python scripts/deepseek_cli.py digest --stdin --json"
+      ]
+    },
+    {
+      "name": "draft",
+      "summary": "Generate boilerplate code, unit tests, or documentation.",
+      "mutates_state": true,
+      "mutates_when": "--out is provided",
+      "flags": ["--task", "--file", "--stdin", "--out", "--model", "--max-tokens", "--dry-run", "--json"],
+      "examples": [
+        "python scripts/deepseek_cli.py draft --task \"Write pytest unit tests\" --file src/app.py --dry-run --json"
+      ]
+    },
+    {
+      "name": "review",
+      "summary": "Run preliminary bug, null-safety, and security review on code or diff.",
+      "mutates_state": false,
+      "flags": ["--file", "--stdin", "--focus", "--model", "--max-tokens", "--dry-run", "--json"],
+      "examples": [
+        "python scripts/deepseek_cli.py review --file src/auth.py --model deepseek-reasoner --json"
+      ]
+    },
+    {
+      "name": "ask",
+      "summary": "Run a standalone bounded query outside the orchestrator context.",
+      "mutates_state": false,
+      "flags": ["--prompt", "--file", "--stdin", "--model", "--max-tokens", "--dry-run", "--json"],
+      "examples": [
+        "python scripts/deepseek_cli.py ask --prompt \"Explain exit code 137 in Docker\" --json"
+      ]
+    },
+    {
+      "name": "models",
+      "summary": "Report supported DeepSeek worker models and API key presence.",
+      "mutates_state": false,
+      "flags": ["--json"],
+      "examples": [
+        "python scripts/deepseek_cli.py models --json"
+      ]
+    }
+  ]
+}
