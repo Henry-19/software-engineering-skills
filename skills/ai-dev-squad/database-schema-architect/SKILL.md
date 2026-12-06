@@ -1,13 +1,14 @@
 ---
 name: database-schema-architect
 description: >-
-  Designs normalized, index-optimized database schemas (.specs/03_DATABASE_SCHEMA.sql or schema.prisma)
-  with strict foreign keys, migration safety, zero-PII seed data, and N+1 query prevention.
+  Translates PRD + architecture specs into executable production-grade DDL
+  (.specs/03_DATABASE_SCHEMA.sql or schema.prisma) with foreign keys, indexes, and
+  zero-PII seeds. Use after .specs/01_PRD.md and .specs/02_ARCHITECTURE.md exist.
 ---
 
 # Database Schema Architect (SKILL.md)
 
-A Principal Database Architect skill that translates `.specs/01_PRD.md` and `.specs/02_ARCHITECTURE.md` into a deterministic, production-grade data model (`.specs/03_DATABASE_SCHEMA.sql` or `schema.prisma`) written 100% in English.
+Translates `.specs/01_PRD.md` and `.specs/02_ARCHITECTURE.md` into a deterministic, production-grade data model (`.specs/03_DATABASE_SCHEMA.sql` or `schema.prisma`) written 100% in English. See `references/db-patterns.md` for the entity template.
 
 ---
 
@@ -58,3 +59,19 @@ A Principal Database Architect skill that translates `.specs/01_PRD.md` and `.sp
 - **No `SELECT *` in Hot Paths:** Design schemas so API DTOs project only required columns.
 - **No Destructive Migrations Without Guard:** Dropping columns or tables requires an explicit migration note.
 - **No Plaintext Secrets:** Password hashes (`argon2`/`bcrypt`) and API tokens (`sha256` hashed) only.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "I'll add indexes on foreign keys later." | Unindexed FKs cause full table scans and lock contention from day one. |
+| "Use one real test email in seed data." | Real PII in seeds violates privacy rules; use synthetic `@example.com` fixtures only. |
+
+## Red Flags
+
+- Foreign keys without explicit `ON DELETE` policy or matching index.
+- Seed scripts that fail when run twice consecutively.
+
+## Verification
+
+- [ ] Verify against `checklists/db-audit.md`: schema applies cleanly, seeds are idempotent and PII-free.

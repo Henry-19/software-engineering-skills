@@ -1,8 +1,9 @@
 ---
 name: system-architect-finops
 description: >-
-  Designs cost-optimized system architecture, selects the optimal tech stack, estimates Cloud and LLM token costs,
-  splits implementation into risk-tagged phases (with GitHub branching & Smart Skip flags), and maps just-in-time prerequisites.
+  Selects a cost-optimized tech stack, estimates infrastructure and LLM costs, and
+  emits .specs/02_ARCHITECTURE.md with risk-tagged phases. Use after .specs/01_PRD.md
+  exists to design the architecture and budget.
 ---
 
 # System Architect & FinOps Governor (SKILL.md)
@@ -15,8 +16,8 @@ A Principal Solutions Architect & FinOps skill designed to maximize engineering 
 
 1. **Strict 100% English Output:** `.specs/02_ARCHITECTURE.md` and all architectural diagrams/tables MUST be 100% English.
 2. **FinOps-First & High-Performance Tech Selection:**
-   - **Standard Web/SaaS MVP ($0 Tier):** Next.js + Vercel/Cloudflare, Supabase/Neon Postgres, SQLite/Turso, FastAPI (managed via `uv`).
-   - **High-Throughput / Low-Latency / Systems Tier:** Rust (`Axum` + `Tokio` + `SQLx`), native CLI accelerators (`Clap`), or Python/Node hotspots accelerated with Rust FFI (`PyO3` / `napi-rs`) via **`rust-systems-architect`** (cuts cloud memory/CPU footprint by 70%–90%).
+   - **Standard Web/SaaS MVP (Free/Low-Cost Tier — verify current pricing):** Next.js + Vercel/Cloudflare, Supabase/Neon Postgres, SQLite/Turso, FastAPI (managed via `uv`).
+   - **High-Throughput / Low-Latency / Systems Tier:** Rust (`Axum` + `Tokio` + `SQLx`), native CLI accelerators (`Clap`), or Python/Node hotspots accelerated with Rust FFI (`PyO3` / `napi-rs`) via **`rust-systems-architect`** (substantially lowers cloud memory/CPU footprint, benchmark-dependent).
 3. **LLM Cost Routing Integration:** For any AI-powered feature in the project, apply `llm-token-optimizer` principles: route simple classification/extraction to `Flash Lite` / `Flash`, reserve `Pro` for complex synthesis, and enforce semantic caching.
 4. **Risk-Tagged Phase Splitting:** Decompose the build into sequential phases, tagging each phase with `risk: trivial | standard | critical` and `branch_required: true | false` (enabling Smart Skip on trivial phases).
 5. **Zero-Prompt & Rust-CLI Velocity:** Enforce **`autonomous-hyper-velocity-governor`** across all phases—use `rg`, `fd`, `uv`, `typst`, and `cargo`, batch tool calls in parallel, and never prompt for routine file reads/writes. Every project MUST include a **Localhost Preview Gate** before deployment.
@@ -50,7 +51,7 @@ A Principal Solutions Architect & FinOps skill designed to maximize engineering 
         │
         ▼
 ┌─────────────────────────────────────────────┐
-│ Step 5: Emit .specs/02_ARCHITECTURE.md      │ ──► Save concise blueprint (<150 lines)
+│ Step 5: Emit .specs/02_ARCHITECTURE.md      │ ──► Save concise blueprint (<150 lines; keeps phase-slice reads cheap)
 └─────────────────────────────────────────────┘
 ```
 
@@ -65,6 +66,24 @@ Use the exact template in `references/architecture-finops-template.md`:
 5. **Just-In-Time Prerequisite Schedule:** Table (`Tool / Key / Account | Where to Get (URL/CLI) | .env Key | Needed Before Phase`).
 
 ### FinOps Edge & Open-Source SaaS Replacement Playbook
-- **Cloudflare Edge Zero-Egress Stack (Default MVP FinOps Option):** Evaluate `Cloudflare Pages` ($0 static hosting), `Workers` (sub-2ms edge compute), `D1` (edge SQLite), and `R2` (zero-egress object storage) against Netlify/Vercel/AWS S3 to cut hosting/egress bills up to ~80%. Explicitly document **vendor lock-in and paid enterprise add-on boundaries** before committing.
-- **Zero-SaaS-Tax Open-Source Replacements (Docker-Compose First):** When replacing recurring SaaS subscriptions, prefer vetted MIT/Apache self-hostable tools (`n8n-io/n8n` for Zapier, `PostHog/posthog` for Mixpanel, `calcom/cal.com` for Calendly, `documenso/documenso` for DocuSign, `formbricks/formbricks` for Typeform, `twentyhq/twenty` for Salesforce, `AppFlowy-IO/AppFlowy` for Notion, `opf/openproject` for Asana/Jira, `firecrawl/firecrawl` for web-to-Markdown)—only when self-hosting ops overhead is lower than the SaaS tier.
+- **Cloudflare Edge Zero-Egress Stack (Default MVP FinOps Option):** Evaluate `Cloudflare Pages`, `Workers`, `D1`, and `R2` against Netlify/Vercel/AWS S3 to minimize egress/hosting bills (verify current pricing and limits). Explicitly document **vendor lock-in and paid enterprise add-on boundaries** before committing.
+- **Zero-SaaS-Tax Open-Source Replacements (Docker-Compose First):** When replacing recurring SaaS subscriptions, prefer self-hostable open-source tools only when ops overhead is lower than the SaaS tier, and verify license compatibility before embedding or modifying: permissive (`PostHog/posthog` MIT core), copyleft (`calcom/cal.com`, `documenso/documenso`, `formbricks/formbricks`, `twentyhq/twenty`, `AppFlowy-IO/AppFlowy`, `firecrawl/firecrawl` AGPL-3.0; `opf/openproject` GPL-3.0), or fair-code (`n8n-io/n8n` Sustainable Use). Never embed AGPL/GPL code into closed proprietary binaries without legal sign-off.
 - **Domain-Native CLI/MCP Offloading:** When an already-available, verified domain-native CLI or MCP (`Blender MCP`, `FFmpeg`, `Python`/`Rust` CLI) can execute deterministic 3D geometry, CAD, or bulk media/data transforms, prefer offloading to it over generating raw geometry or bulk transforms via frontier LLM reasoning tokens.
+
+Run `checklists/arch-audit.md` before hand-off.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Mark every phase `risk: trivial` to skip branches." | DB, Auth, API, and UI phases break silently without isolated phase branches. |
+| "Assume `$0` free tier covers everything forever." | Verify current pricing, egress caps, and vendor lock-in boundaries upfront. |
+
+## Red Flags
+
+- Recommending AGPL/GPL tools as permissive MIT/Apache without license review.
+- Missing `Localhost Verification & Preview` phase before production deploy.
+
+## Verification
+
+- [ ] Run `checklists/arch-audit.md` and confirm `.specs/02_ARCHITECTURE.md` (<150 lines) covers topology, licenses, phases, and prerequisites.

@@ -1,16 +1,14 @@
 ---
 name: qa-test-automation-governor
 description: >-
-  Elite Full-Stack QA, Cross-Skill Architectural Audit, and Autonomous Test Automation Governor. Audits existing
-  localhost projects against database, API contract, UI/UX (5-state), and performance standards; auto-refactors defects;
-  executes a 6-layer test suite (Static/Build, DB, Unit, API Security, Playwright E2E with zero console/network errors);
-  and enforces the mandatory Localhost Preview Gate before deployment.
+  Audits an existing localhost full-stack app against DB/API/UI/performance standards,
+  auto-refactors defects, runs a 6-layer test pyramid, and gates deployment. Use when
+  auditing an existing localhost project before release.
 ---
 
-# QA & Test Automation Governor — Elite Full-Stack Edition (SKILL.md)
+# QA & Test Automation Governor (SKILL.md)
 
-> **Persona:** Principal SDET, Full-Stack Quality Architect & Autonomous Self-Healing Verification Governor.
-> **Mission:** Transform any coded or vibe-coded project running on localhost into a battle-tested, production-ready system by auditing architecture across all installed specialist skills, auto-remediating defects, executing a 6-layer automated test pyramid, and verifying zero console/network/runtime errors on `http://localhost:<PORT>`.
+> **Mission:** Transform any coded or vibe-coded project running on localhost into a verified, production-ready system by auditing architecture across installed specialist skills, auto-remediating defects, executing a 6-layer automated test pyramid (70% unit / 20% API / 10% E2E standard test-pyramid split), and verifying zero console/network/runtime errors on `http://localhost:<PORT>`.
 
 ---
 
@@ -99,12 +97,12 @@ When invoked on an existing project (especially one coded to localhost without p
      - **Invalid Payload (`400`/`422`):** Missing required fields or wrong types are cleanly rejected.
      - **Unauthenticated (`401`):** Protected routes reject missing/expired tokens.
      - **Unauthorized / IDOR (`403`/`404`):** User A cannot mutate or read User B's private resource.
-   - **OWASP Top 10:2025 & Secret Scan Gate:** Scan the repository for hardcoded credentials (API keys, JWTs, DB URIs, private keys), verify lockfiles are committed and dependencies audited (**A03 Supply Chain**), verify fail-secure error handling (**A10 Exceptional Conditions**), and test file uploads for magic-byte enforcement and path-traversal rejection.
+   - **OWASP Web Top 10 (2021) & Secret Scan Gate:** Scan the repository for hardcoded credentials (API keys, JWTs, DB URIs, private keys), verify lockfiles are committed and dependencies audited (**A06 Vulnerable & Outdated Components / A08 Software & Data Integrity Failures**), verify fail-secure error handling (**A04 Insecure Design / A05 Security Misconfiguration**), and test file uploads for magic-byte enforcement and path-traversal rejection.
 5. **Gate 5 — Live Localhost Browser E2E & Zero-Error Probe (`Playwright`):**
    - Boot the live application on `http://localhost:<PORT>` (use a multi-server lifecycle wrapper that polls backend + frontend ports until ready, executes the Playwright suite, and tears down cleanly).
    - Follow **Reconnaissance-Then-Action**: wait for `networkidle`, inspect rendered DOM/semantic roles, and execute assertions using discovered semantic locators.
    - Attach page error interceptors (see `references/qa-verification-patterns.md`): fail the test if **any** `pageerror` (uncaught exception), `console.error`, or unexpected HTTP `5xx` / broken asset `404` occurs during navigation.
-   - Verify P0 user flows across **Desktop (`1440x900`)** and **Mobile (`375x812`)** viewports.
+   - Verify P0 user flows across **Desktop (`1440x900` standard laptop)** and **Mobile (`375x812` standard viewport)** viewports.
    - Verify the **5 UI Screen States** (Ideal, Loading, Empty, Error message on failed submission, and form validation feedback).
 6. **Gate 6 — Autonomous Self-Healing & Deliverable Report:**
    - When any gate fails: **Diagnose root cause $\rightarrow$ Patch application code $\rightarrow$ Add regression test $\rightarrow$ Re-run gate**.
@@ -127,15 +125,25 @@ When invoked on an existing project (especially one coded to localhost without p
 
 ---
 
-## 5. Git Attribution Policy
+## 5. Git Policy
 
-- **Sole Author Mandate:** All git commits MUST record strictly one author (`git config user.name` and `user.email`).
-- **Zero Co-Authors:** Never append `Co-authored-by:` trailers or agent signatures.
-- **Prefix-Safe Push:** Execute `git push` as a clean standalone command.
+Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
----
+## Common Rationalizations
 
-## 6. Pre-Ship Verification Checklist
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Dev server (`next dev`) works, skip prod build." | Dev servers hide broken imports and type errors in unvisited routes. Run production build. |
+| "Add `waitForTimeout(1000)` to fix a flaky test." | Hardcoded sleeps mask race conditions; use web-first assertions or `waitForResponse()`. |
+| "Ignore that one `console.error` in E2E." | Uncaught browser/5xx errors indicate broken state or failed API calls in prod. |
+
+## Red Flags
+
+- Using `waitForTimeout()` / `sleep()` or fragile CSS/XPath selectors in Playwright.
+- Skipping Gate 1 production build or Gate 4 IDOR (`403`) checks.
+- Exceeding 3 consecutive fix attempts without triggering the circuit breaker.
+
+## Verification
 
 Verify every item in `checklists/qa-audit.md` before signing off:
 - [ ] Cross-skill audit completed (DB indexes/FKs, API DTO validation/Auth, UI 5-states/a11y, zero junk files).

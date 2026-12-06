@@ -1,9 +1,9 @@
 ---
 name: distributed-assessment-rls-architect
 description: >-
-  High-concurrency PostgreSQL RLS, CAS versioned autosave, transactional outbox, and assessment integrity
-  architect. Enforces separated non-superuser DB runtime roles, SET LOCAL actor context, private answer-key
-  schema isolation, lock-bounded submission receipts, and idempotent load-reconciliation probes.
+  Governs high-concurrency PostgreSQL multi-role/RLS design, CAS-versioned autosave,
+  atomic submission receipts, and transactional outbox. Use when building or auditing
+  multi-role PostgreSQL RLS, CAS autosave, or transactional outbox pipelines.
 ---
 
 # Distributed Assessment & PostgreSQL RLS Architect (SKILL.md)
@@ -62,6 +62,7 @@ description: >-
 ---
 
 ## 3. PostgreSQL Multi-Role & RLS Hardening Rules
+*(See `references/rls-cas-outbox-patterns.md` for full SQL and transaction recipes.)*
 
 1. **Strict Runtime Role Separation:**
    - Never run application servers, auth providers, or background workers using superuser or migrator credentials (`rolsuper = false`, `rolbypassrls = false`).
@@ -103,16 +104,26 @@ description: >-
 To keep developer workstations and CI runners responsive without memory exhaustion or CPU lockups:
 - **Bounded Connection Pools:** Cap local test/dev pools (`max: 1..5` per service) so total connections across API, Auth, Worker, and test runners stay well below PostgreSQL `max_connections`.
 - **Single-Worker E2E Serialization for Shared Rate Limits:** When E2E suites share a local IP (`127.0.0.1`) against database-backed auth rate limiters, run Playwright with `workers: 1` and clear synthetic rate-limit rows between role transitions.
-- **Lightweight In-Process Concurrency Probes:** Verify CAS barriers, idempotent replay, and receipt reconciliation using bounded concurrent promises (`10..50` parallel actors) before running external 10k VU load generators.
-- **Sole Author & 100% English Deliverables:** All specifications, skill files, and commit messages must be 100% English with strictly one git author (zero `Co-authored-by:` trailers).
+- **Lightweight In-Process Concurrency Probes:** Verify CAS barriers, idempotent replay, and receipt reconciliation (`scripts/reconcile.sql`) using bounded concurrent promises (`10..50` parallel actors) before running external 10k VU load generators.
+- **Git Policy:** Follow `references/shared/git-policy.md`.
 
----
+## Common Rationalizations
 
-## 6. Pre-Ship Verification Checklist
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Run the app with the migrator/superuser DB role." | Superuser/migrator bypasses RLS (`rolbypassrls`), hiding privilege-escalation bugs. |
+| "Call the grading LLM inside the submit transaction." | External HTTP inside DB transactions exhausts connection pools under concurrency. |
 
-Verify against `checklists/assessment-rls-audit.md`:
+## Red Flags
+
+- `app_role` having `rolsuper = true`, `rolbypassrls = true`, or `SELECT` on `assessment_private`.
+- Missing `is_local = true` in `set_config` or missing `pool.on('error')`.
+
+## Verification
+
+Verify against `checklists/assessment-rls-audit.md` and run `scripts/reconcile.sql`:
 - [ ] All tables have `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` with explicit column grants.
 - [ ] Restricted-role integration tests confirm `rolsuper = false`, `rolbypassrls = false`, and zero private answer-key leakage.
 - [ ] Autosave enforces CAS `baseVersion`, `mutationId` ledger idempotency, and sorted row locking per attempt.
 - [ ] Submission commits attempt state, SHA-256 receipt, and outbox event in one transaction without external I/O.
-- [ ] Post-run reconciliation confirms `attempts === receipts === outbox_events` with zero duplicate side effects.
+- [ ] Post-run reconciliation (`scripts/reconcile.sql`) confirms `attempts === receipts === outbox_events`.

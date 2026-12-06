@@ -1,8 +1,9 @@
 ---
 name: backend-contract-engineer
 description: >-
-  Designs contract-first backend API specifications (.specs/04_API_CONTRACTS.ts or .md),
-  enforcing strict DTO typing, RBAC/Auth boundaries, OWASP security guardrails, and standardized error envelopes.
+  Defines contract-first API specs (.specs/04_API_CONTRACTS.ts/.md) with strict DTOs,
+  auth/RBAC tags, OWASP guardrails, and a standardized error envelope. Use after
+  .specs/03_DATABASE_SCHEMA.sql exists, before backend handlers or frontend fetchers.
 ---
 
 # Backend Contract Engineer (SKILL.md)
@@ -19,7 +20,7 @@ A Staff Backend Engineer skill that converts `.specs/01_PRD.md`, `.specs/02_ARCH
    - **AuthN/AuthZ:** Explicitly tag every endpoint as `PUBLIC`, `AUTH_REQUIRED`, or `ROLE:<name>`. Never trust client-supplied `userId`—extract identity strictly from verified session/JWT claims.
    - **Input Validation:** Strict runtime schema validation (Zod/Pydantic) on all inputs; reject unknown fields.
    - **File Upload & Media Contracts:** Never trust client-supplied file extensions or `Content-Type` headers—verify **magic bytes** on the server, enforce strict byte-size limits, sanitize/UUID-rename filenames to prevent path traversal, and prefer **presigned URLs** over server proxying for large files. Ensure URL validators explicitly allowlist internal uploaded media paths (e.g., `/api/public/media/<uuid>.(jpg|png|webp|mp4)`) alongside external `https://` URLs so upload endpoints and persistence DTOs never drift.
-   - **Rate Limiting & Pagination:** Enforce cursor/limit pagination on all list endpoints (default `limit <= 50`) and rate limits on auth/write endpoints.
+   - **Rate Limiting & Pagination:** Enforce cursor/limit pagination on all list endpoints (default `limit <= 50` to prevent unbounded result sets and memory spikes) and rate limits on auth/write endpoints.
 4. **Standardized Error Envelope:** Every error response MUST follow `{ error: { code: string, message: string, details?: unknown } }`.
 
 ---
@@ -46,7 +47,7 @@ A Staff Backend Engineer skill that converts `.specs/01_PRD.md`, `.specs/02_ARCH
         │
         ▼
 ┌─────────────────────────────────────────┐
-│ Step 4: Emit .specs/04_API_CONTRACTS.ts │ ──► Save compact contract spec (<150 lines)
+│ Step 4: Emit .specs/04_API_CONTRACTS.ts │ ──► Save compact contract spec (<150 lines; fits 1 context slice)
 └─────────────────────────────────────────┘
 ```
 
@@ -60,3 +61,21 @@ Include a compact summary table at the top of `.specs/04_API_CONTRACTS.md` (or `
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/auth/login` | `PUBLIC` | `LoginReq` | `AuthSessionRes` | `401, 429` |
 | `GET` | `/api/v1/items` | `AUTH_REQUIRED` | `ListItemsQuery` | `Paginated<ItemRes>` | `401` |
+
+See `references/api-contract-template.md`; verify with `checklists/api-audit.md`.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Write handlers first and infer types later." | Without a contract first, frontend and backend DTOs drift immediately. |
+| "Accept `userId` in the JSON body for speed." | Client-supplied `userId` enables IDOR; extract identity strictly from verified session/JWT. |
+
+## Red Flags
+
+- Endpoints missing explicit `PUBLIC` / `AUTH_REQUIRED` / `ROLE:<name>` tags.
+- List endpoints without bounded `limit <= 50` pagination.
+
+## Verification
+
+- [ ] Verify every item in `checklists/api-audit.md` and confirm `.specs/04_API_CONTRACTS.ts/.md` (<150 lines) compiles/validates cleanly.

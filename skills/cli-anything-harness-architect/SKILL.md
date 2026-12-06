@@ -20,7 +20,7 @@ description: >-
 2. **Strict Machine-Readable Contract (`--json`):** Every generated subcommand MUST support `--json`, emitting a single valid JSON object to `stdout` and diagnostic logs exclusively to `stderr`.
 3. **Structured Exit Codes & Idempotency:** Return deterministic exit codes (`0` = success, `2` = invalid arguments/schema error, `3` = precondition/auth missing, `4` = runtime/external tool failure) and support `--dry-run` on every state-mutating command.
 4. **Least-Privilege Surface Area:** Expose only the narrow verbs required by the user's workflow. Never expose arbitrary shell passthrough, unrestricted filesystem deletion, or ambient credential exfiltration.
-5. **Self-Documenting Agent Handoff:** Every harness ships with a machine-readable `schema.json` and a minimal `SKILL.md` so any agent (Antigravity, Claude Code, Codex, Gemini CLI) can discover and invoke commands without guessing flags.
+5. **Self-Documenting Agent Handoff:** Every harness ships with a machine-readable `schema.json` and a minimal `SKILL.md` so any agent harness that consumes `--json` can discover and invoke commands without guessing flags. See `scripts/cli_wrapper_template.py` for the starter wrapper.
 
 ---
 
@@ -80,10 +80,21 @@ Define a minimal noun-verb CLI grammar (`<app>-cli <resource> <action> [flags]`)
 
 ---
 
-## 4. Exit Criteria
+## Common Rationalizations
 
-Before declaring a CLI harness production-ready:
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Use `shell=True` for quick command chaining." | `shell=True` opens command injection; always pass explicit argv arrays (`shell=False`). |
+| "Return plain text stdout; JSON wrapper can wait." | Unstructured stdout breaks downstream parsers; wrap every verb in `--json`. |
+
+## Red Flags
+
+- Any `shell=True` call or unvalidated user path passed to subprocesses.
+- Mutating commands missing `--dry-run`.
+
+## Verification
+
 - [ ] Every command supports `--json` with clean `stdout` (zero stray print logs).
 - [ ] Every mutating command supports `--dry-run` and validates inputs without `shell=True`.
-- [ ] `schema.json` and companion `SKILL.md` match actual CLI flags 100%.
+- [ ] `schema.json` and companion `SKILL.md` match actual CLI flags.
 - [ ] Smoke tests pass for both success (`exit 0`) and structured failure (`exit != 0`) paths.

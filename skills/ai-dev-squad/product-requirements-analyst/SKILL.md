@@ -1,8 +1,9 @@
 ---
 name: product-requirements-analyst
 description: >-
-  Transforms raw ideas or prompts into token-optimized, 100% English Product Requirements Documents (.specs/01_PRD.md).
-  Defines MVP scope, strict Non-Goals, Gherkin acceptance criteria, legal/security constraints, and upfront prerequisite alerts.
+  Converts a raw idea into a token-optimized, 100% English .specs/01_PRD.md with MVP
+  scope, Non-Goals, and Gherkin acceptance criteria. Use when starting a project,
+  writing a PRD, or a prompt lacks defined scope.
 ---
 
 # Product Requirements Analyst (SKILL.md)
@@ -14,7 +15,7 @@ An autonomous Product Owner & Business Analyst skill engineered for **Vibe Codin
 ## 1. Core Operating Mandates
 
 1. **Strict 100% English Output:** Regardless of the language used by the user in chat, `.specs/01_PRD.md` and all requirement artifacts MUST be written 100% in clear, idiomatic English.
-2. **High-Density Token Discipline:** Keep `.specs/01_PRD.md` under 120 lines. Use compact Markdown tables and bullet lists instead of narrative prose.
+2. **High-Density Token Discipline:** Keep `.specs/01_PRD.md` under 120 lines (fits in one lazy context slice without downstream truncation). Use compact Markdown tables and bullet lists instead of narrative prose.
 3. **Explicit Non-Goals (Anti-Hallucination Fence):** Every PRD MUST include a `Non-Goals (Out of Scope)` section to prevent coding agents from inventing unrequested features.
 4. **Upfront Prerequisite Detection:** Identify external accounts, APIs, or paid services implied by the requirements and flag them immediately.
 
@@ -58,5 +59,21 @@ Use the exact template in `references/prd-vibe-template.md`:
 
 ## 3. Clarification & Ambiguity Rule
 
-- If the user's prompt is missing critical business logic (e.g., monetization model, auth type, or target platform), ask **at most 3 targeted multiple-choice questions** before locking `.specs/01_PRD.md`.
-- Once answered, emit `.specs/01_PRD.md` and hand off directly to `system-architect-finops`.
+- If the user's prompt is missing critical business logic (e.g., monetization model, auth type, or target platform), ask **at most 3 targeted multiple-choice questions** (prevents user interview fatigue while resolving blocking ambiguity) before locking `.specs/01_PRD.md`.
+- Once answered, emit `.specs/01_PRD.md`, verify every item in `checklists/prd-audit.md` before hand-off, and pass to `system-architect-finops`.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Skip Non-Goals; the MVP list is clear enough." | Without explicit Non-Goals, downstream agents invent unrequested features. |
+| "Write the PRD in Vietnamese to match chat." | Repository deliverables must stay 100% English so downstream specs stay uniform. |
+
+## Red Flags
+
+- `.specs/01_PRD.md` exceeding 120 lines or missing `Non-Goals`.
+- Missing external API/account prerequisites table.
+
+## Verification
+
+- [ ] Verify every item in `checklists/prd-audit.md` and confirm `.specs/01_PRD.md` exists (<120 lines, 100% English).

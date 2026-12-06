@@ -55,9 +55,20 @@ export async function withActor<T>(
 ## 2. Private Answer-Key Boundary with Narrow `SECURITY DEFINER`
 
 ```sql
+CREATE SCHEMA IF NOT EXISTS security;
 CREATE SCHEMA IF NOT EXISTS assessment_private;
 REVOKE ALL ON SCHEMA assessment_private FROM PUBLIC, educraft_app;
 GRANT USAGE ON SCHEMA assessment_private TO educraft_worker, educraft_profile_provisioner;
+
+CREATE OR REPLACE FUNCTION security.actor_id() RETURNS uuid
+LANGUAGE sql STABLE AS $$
+  SELECT NULLIF(current_setting('app.actor_id', true), '')::uuid;
+$$;
+
+CREATE OR REPLACE FUNCTION security.actor_role() RETURNS text
+LANGUAGE sql STABLE AS $$
+  SELECT NULLIF(current_setting('app.actor_role', true), '');
+$$;
 
 CREATE FUNCTION app.read_owned_answer_key(p_question_id uuid)
 RETURNS TABLE(key_data jsonb, rubric_revision jsonb)

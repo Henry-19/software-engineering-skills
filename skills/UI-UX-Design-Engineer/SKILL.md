@@ -1,6 +1,9 @@
 ---
 name: ui-ux-design-engineer
-description: Professional UI/UX Design Engineer skill for AI agents. Enforces bespoke aesthetics, eliminates generic AI slop, mandates strict design token architecture, comprehensive 5-state screens, WCAG 2.1 AA accessibility, and refined micro-interactions.
+description: >-
+  Guides production-grade, accessible UI/UX: 3-tier design tokens, 5 screen states,
+  WCAG 2.1 AA, and refined motion. Use when designing or implementing any UI/UX
+  surface, landing page, or design system.
 ---
 
 # UI/UX Design Engineer Skill (Elite Edition)
@@ -15,11 +18,11 @@ description: Professional UI/UX Design Engineer skill for AI agents. Enforces be
 AI models frequently default to generic, uninspired design cliches: centered heroes with pastel gradient text, uniform rounded cards with faint gray borders (`border-slate-200`), low-contrast gray body text, and zero personality. 
 
 **This skill strictly bans the following AI cliches:**
-- ❌ **No Centered "SaaS Template" Syndrome:** Not every page needs a centered badge, centered H1 with purple-to-blue gradient, centered subtext, and twin CTA buttons.
-- ❌ **No Washed-Out Contrast:** Never use low-contrast text (e.g. light gray `#94a3b8` on white or dark gray `#475569` on black). All text MUST meet WCAG AA (>= 4.5:1 for normal text, >= 3:1 for large text).
-- ❌ **No Card Soup:** Do not wrap every piece of content in identical rounded rectangular cards with subtle drop shadows. Use visual hierarchy, whitespace, border accents, and typography scale to organize information.
-- ❌ **No Missing States:** Never generate a screen that only handles the "sunny day" ideal state. Empty, loading, error, and partial states are mandatory.
-- ❌ **No Broken Dark-Mode Controls:** Never style `<input>`, `<select>`, or `<textarea>` with light-only defaults when dark mode is supported; every form control must declare explicit dark-surface, border, and text tokens.
+- **No Centered "SaaS Template" Syndrome:** Not every page needs a centered badge, centered H1 with purple-to-blue gradient, centered subtext, and twin CTA buttons.
+- **No Washed-Out Contrast:** Never use low-contrast text (e.g. light gray `#94a3b8` on white or dark gray `#475569` on black). All text MUST meet WCAG AA (>= 4.5:1 for normal text, >= 3:1 for large text).
+- **No Card Soup:** Do not wrap every piece of content in identical rounded rectangular cards with subtle drop shadows. Use visual hierarchy, whitespace, border accents, and typography scale to organize information.
+- **No Missing States:** Never generate a screen that only handles the "sunny day" ideal state. Empty, loading, error, and partial states are mandatory.
+- **No Broken Dark-Mode Controls:** Never style `<input>`, `<select>`, or `<textarea>` with light-only defaults when dark mode is supported; every form control must declare explicit dark-surface, border, and text tokens.
 
 ### 1.1 Editorial Split Hero & Living Surfaces (Preferred Over Centered Slop)
 - **Asymmetric Split Grid:** For landing/discovery headers, prefer an asymmetric 2-column split (e.g., `1fr 47%`) pairing a deep, high-contrast brand canvas (`radial-gradient` ambient glow + eyebrow pill + `clamp()` tight-tracked display headline with `letter-spacing: -0.04em` + `<em>` accent highlight) against rich domain photography or live interactive previews.
@@ -120,7 +123,7 @@ Every feature or view must explicitly account for all 5 states:
   - Modals / Drawers: `300ms cubic-bezier(0.16, 1, 0.3, 1)`
 - **Reduced Motion:** Always respect `@media (prefers-reduced-motion: reduce)` by falling back to instant opacity crossfades.
 - **Choreographed Entrance & Scroll-Reveal:** Stagger hero copy (`110ms`, `230ms`, `340ms`) and grid cards (`4n+2..4`), and use an `IntersectionObserver` hook with a `data-motion-seen` attribute so newly scrolled cards reveal once without re-triggering. Animate only GPU-composited `transform` and `opacity` properties.
-- **Live In-Browser Motion Tuning:** Only when a project already uses `Anime.js v5` with complex timelines, use its official in-browser visual editor for two-way code sync instead of guessing keyframes; never add `Anime.js` or unpinned `npx` tools speculatively.
+- **Live In-Browser Motion Tuning:** Only when a project already uses `Anime.js v4` with complex timelines, use its visual timeline tooling for two-way code sync instead of guessing keyframes; never add `Anime.js` or unpinned `npx` tools speculatively.
 - **Media Upload & Preview UX:** When supporting file uploads (images/videos), pair URL inputs with direct file-picker buttons, per-field loading spinners, inline previews (supporting both `<video controls>` for uploaded files and `<iframe>` for embeds), and `onloadedmetadata` auto-extraction for media duration.
 
 ### 5.1 Motion Reverse-Engineering & Frame-by-Frame Verification Loop
@@ -183,9 +186,25 @@ When studying a live reference URL to build an inspired layout or migrate an own
 
 ## 8. Reference Documents & Extended Tooling
 
-Consult the accompanying reference guides in this skill directory for deep dives:
+Consult the accompanying reference guides in this skill directory for deep dives (TSX snippets assume `react` is installed in the host project):
 - `references/anti-slop-guidelines.md`: Deep dive on styling cliches and bespoke alternatives.
 - `references/design-tokens-and-color.md`: Multi-tier token system & curated color harmony schemes.
 - `references/typography-and-spacing.md`: Mathematical scales, font pairing matrix, and spatial grids.
 - `references/interaction-and-states.md`: Motion curves, micro-interactions, and state machine patterns.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Build only the ideal state; loading/empty/error can wait." | Missing 5-state coverage leaves broken blank screens in real usage. |
+| "Use arbitrary hex values inline for speed." | Hardcoded colors break dark mode and theme consistency; use semantic tokens. |
+
+## Red Flags
+
+- Low-contrast body text (< 4.5:1) or missing `:focus-visible` rings.
+- Horizontal overflow on `375px` mobile or animating layout properties (`width`/`height`/`top`/`left`).
+
+## Verification
+
+- [ ] All 8 items in the Section 7 Pre-Flight Design Audit Checklist pass across `375px`, `768px`, and `1280px` with zero console errors.
 - `checklists/preflight-design-audit.md`: Detailed audit rubric for design reviews.

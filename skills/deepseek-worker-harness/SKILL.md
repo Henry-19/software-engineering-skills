@@ -1,9 +1,10 @@
 ---
 name: deepseek-worker-harness
 description: >-
-  Delegate heavy file/log summarization, boilerplate/test drafting, and preliminary
-  code/diff review to DeepSeek (deepseek-chat / deepseek-reasoner) via a zero-dependency
-  --json CLI harness to prevent orchestrator context bloat and cut token costs.
+  Offloads heavy summarization, drafting, and preliminary review to a subordinate
+  deepseek-cli via a zero-dependency --json harness to prevent orchestrator context
+  bloat. Use when delegating summarization, drafting, or preliminary review off the
+  main agent.
 ---
 
 # DeepSeek Worker Harness
@@ -19,35 +20,52 @@ description: >-
 - **Do NOT delegate when:**
   - Making small 1–5 line edits or reading a targeted `< 100` line range directly (`read_file` with `StartLine`/`EndLine` is faster and avoids coordination tax).
 
-## Prerequisites
+## Dependencies
 
-- Python 3.11+ (`python`)
-- `DEEPSEEK_API_KEY` set in process env, `.env`, or Windows User environment (`[Environment]::SetEnvironmentVariable("DEEPSEEK_API_KEY", "sk-...", "User")`).
+- Python 3.11+ (`python`, stdlib only — zero third-party pip packages required).
+- `DEEPSEEK_API_KEY` set in process env, `.env`, or user environment.
 
 ## Commands (`scripts/deepseek_cli.py`)
 
-Always invoke with `--json`. For `draft --out`, run `--dry-run` first.
+Always invoke with `--json` from the skill directory (or `{baseDir}/scripts/deepseek_cli.py`). For `draft --out`, run `--dry-run` first.
 
 ```powershell
 # 1. Check auth & models
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py models --json
+python scripts/deepseek_cli.py models --json
 
 # 2. Digest a large file or piped log (saves orchestrator context)
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py digest --file path/to/large.log --focus "root cause of failures" --json
-git diff | python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py digest --stdin --json
+python scripts/deepseek_cli.py digest --file path/to/large.log --focus "root cause of failures" --json
+git diff | python scripts/deepseek_cli.py digest --stdin --json
 
 # 3. Draft boilerplate or unit tests
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py draft --task "Write pytest unit tests" --file src/app.py --dry-run --json
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py draft --task "Write pytest unit tests" --file src/app.py --out tests/test_app.py --json
+python scripts/deepseek_cli.py draft --task "Write pytest unit tests" --file src/app.py --dry-run --json
+python scripts/deepseek_cli.py draft --task "Write pytest unit tests" --file src/app.py --out tests/test_app.py --json
 
 # 4. Preliminary bug/security review (use deepseek-reasoner for deep logic)
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py review --file src/auth.py --model deepseek-reasoner --json
+python scripts/deepseek_cli.py review --file src/auth.py --model deepseek-reasoner --json
 
 # 5. Standalone bounded Q&A
-python C:\Users\ADMIN\.gemini\config\skills\deepseek-worker-harness\scripts\deepseek_cli.py ask --prompt "Summarize tradeoffs of X vs Y" --json
+python scripts/deepseek_cli.py ask --prompt "Summarize tradeoffs of X vs Y" --json
 ```
 
 ## Output & Exit Codes
 
 - `stdout`: Single JSON envelope `{ ok, command, data: { model, result, usage }, warnings, elapsed_ms }` (or `{ ok: false, command, error: { code, message, remediation } }`).
 - Exit codes: `0` success, `2` invalid args / missing file, `3` missing `DEEPSEEK_API_KEY`, `4` API or network failure.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Pull the whole 50KB log into my context anyway." | Raw large logs cause attention degradation; delegate `digest --file ... --json`. |
+| "Skip `--dry-run` on `draft --out`." | Always preview with `--dry-run` before overwriting target files. |
+
+## Red Flags
+
+- Hardcoding machine-specific user-home paths instead of `scripts/deepseek_cli.py`.
+- Delegating tiny `<100`-line reads or 1–5 line edits (unnecessary coordination overhead).
+
+## Verification
+
+- [ ] `python scripts/deepseek_cli.py models --json` returns exit `0` when `DEEPSEEK_API_KEY` is configured.
+- [ ] `python scripts/deepseek_cli.py digest --file missing.txt --json` returns exit `2` with valid JSON error envelope.

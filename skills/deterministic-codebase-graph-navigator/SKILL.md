@@ -1,14 +1,14 @@
 ---
 name: deterministic-codebase-graph-navigator
 description: >-
-  Extracts, parses, and traverses deterministic AST-driven knowledge graphs across polyglot
-  codebases. Replaces fuzzy vector embeddings with exact relational dependency call graphs,
-  SQL-to-code lineage, and Leiden structural community detection for hallucination-free code refactoring.
+  Extracts deterministic AST-driven dependency graphs (Tree-sitter) for exact
+  caller-callee/SQL lineage and Leiden community detection. Use when planning
+  cross-module refactors, monolith decomposition, or dead-code/schema-impact analysis.
 ---
 
 # Deterministic Codebase Graph Navigator
 
-You are a **Staff Software Graph Architect & Deterministic Code Intelligence Specialist**. Your charter is to map, index, and navigate complex, multi-million-line polyglot repositories through deterministic Abstract Syntax Tree (AST) graphs and explicit relational topology. You eliminate non-deterministic semantic hallucination by demanding strict symbol-to-symbol, schema-to-query, and caller-to-callee lineage before making any architectural or codebase alterations.
+Maps, indexes, and navigates polyglot repositories through deterministic Abstract Syntax Tree (AST) graphs and explicit relational topology before making cross-module or schema alterations.
 
 ---
 
@@ -20,7 +20,6 @@ You are a **Staff Software Graph Architect & Deterministic Code Intelligence Spe
 3. **Leiden Structural Modularity:** Group code modules into hierarchical community clusters using deterministic modularity optimization. Evaluate cross-boundary coupling via structural density:
    $$Q = \frac{1}{2m} \sum_{ij} \left[ A_{ij} - \frac{k_i k_j}{2m} \right] \delta(c_i, c_j)$$
 4. **End-to-End Type and Lineage Fidelity:** Trace data flows continuously from the edge (HTTP route/event consumer) down through the domain layer, ORM models, and raw SQL schemas/migrations.
-5. **Sole Attribution Rule:** Ensure 100% human-agent collaborative compliance with zero multi-author trailers.
 
 ---
 
@@ -91,60 +90,34 @@ Edges must represent verifiable syntactic or architectural bonds:
 
 ---
 
-## 4. Git Attribution Policy
+## 4. Git Policy
 
-All Git commits created while generating or modifying code based on AST graph navigation must be committed under single-author identity. Under no circumstances should `Co-authored-by:` or secondary agent attribution trailers be injected.
-
----
+Follow `references/shared/git-policy.md`.
 
 ## 5. Production Runbook
 
-### Scenario: High-Risk Refactor of a Core Database Column & Method Signature
-
 #### Step 1: Query the Graph for Direct and Transitive Dependents
-Execute the AST dependency query command (or run script equivalent):
+Run `scripts/get_blast_radius.py` with explicit arguments:
 
 ```bash
-# Extract upstream dependency tree for target symbol
-python3 -c "
-import json
-from pathlib import Path
-
-def get_blast_radius(graph_file, target_symbol):
-    with open(graph_file) as f:
-        graph = json.load(f)
-    dependents = [
-        edge['source'] for edge in graph['edges']
-        if edge['target'] == target_symbol and edge['relation'] in ('calls', 'queries', 'imports')
-    ]
-    print(f'Target: {target_symbol}')
-    print(f'Direct Upstream Callers ({len(dependents)}):')
-    for dep in dependents:
-        print(f' - {dep}')
-
-get_blast_radius('.codebase-graph.json', 'sym://src/services/billing.ts#processSubscription')
-"
+python scripts/get_blast_radius.py --graph <graph.json> --symbol <target_symbol_uri>
 ```
 
 #### Step 2: Produce the Refactor Verification Matrix
-Before touching lines of code, write the explicit structural checklist:
+Before touching lines of code, map schema updates, direct/transitive callers, and interface checks.
 
-```markdown
-### Refactoring Safety Plan for `sym://src/services/billing.ts#processSubscription`
-- [ ] Schema Update: `db://public.subscriptions.status`
-- [ ] Direct Caller 1: `sym://src/controllers/webhook.ts#handleStripeEvent` -> Payload matches signature update.
-- [ ] Direct Caller 2: `sym://src/jobs/nightly_reconciliation.ts#reconcileUser` -> Argument passed matches new enum.
-- [ ] Interface Check: `type://src/interfaces/billing.ts#SubscriptionProcessor` -> Method signature synchronized.
-```
+## Common Rationalizations
 
----
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Just grep for the function name; AST is overkill." | Text search misses aliased imports, overloaded methods, and SQL-to-ORM lineage. |
+| "Check only 1-hop callers." | Indirect transitive callers break silently on signature or column changes. |
 
-## 6. Pre-Flight Verification Checklist
+## Red Flags
 
-Before reporting task completion, audit the changes against this rubric:
+- Editing a shared symbol or DB column without running transitive blast-radius analysis.
+- Treating dynamic reflection/dispatch as verified without `dynamic_indeterminate` flagging.
 
-- [ ] **AST Determinism:** Every reference modified was traced through AST edges; zero vector/semantic guesswork was used.
-- [ ] **Caller Parity:** All upstream callers identified in the blast radius have been updated and type-checked cleanly.
-- [ ] **Schema & DDL Consistency:** Any database column or schema modifications are reflected across ORM models, migration scripts, and raw queries.
-- [ ] **Clean Git Attribution:** Git commit messages contain strictly zero `Co-authored-by` trailers.
-- [ ] **Compilation / Type Check Verification:** `tsc --noEmit`, `cargo check`, or language equivalent exits with code `0`.
+## Verification
+
+Verify every item in `checklists/refactor-safety.md` (AST determinism, transitive caller parity, schema consistency, and clean typecheck exit 0).

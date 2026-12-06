@@ -50,15 +50,15 @@ D:\SkillAgent\UI-UX-Design-Engineer\
 Copy or link the folder into your project's skill directory:
 ```bash
 # Workspace-specific installation:
-cp -r D:\SkillAgent\UI-UX-Design-Engineer .github/skills/ui-ux-design-engineer
+cp -r 02-software-engineering/frontend-and-ui/ui-ux-design-engineer .github/skills/ui-ux-design-engineer
 # Or Claude Code:
-cp -r D:\SkillAgent\UI-UX-Design-Engineer .claude/skills/
+cp -r 02-software-engineering/frontend-and-ui/ui-ux-design-engineer .claude/skills/
 ```
 
 ### For Cursor / Windsurf
 Add to your `.cursorrules` or `.windsurfrules`:
 ```markdown
-Always adhere to the UI/UX Design Engineer Skill located at D:\SkillAgent\UI-UX-Design-Engineer\SKILL.md.
+Always adhere to the UI/UX Design Engineer Skill located at 02-software-engineering/frontend-and-ui/ui-ux-design-engineer/SKILL.md.
 Never output generic AI templates or low-contrast text. Enforce 5 screen states and WCAG AA compliance.
 ```
 
