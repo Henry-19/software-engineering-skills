@@ -20,7 +20,7 @@ Applies defense-in-depth for autonomous agents and MCP servers, recognizing that
 Apply controls in strict OWASP priority order (see `references/eval-cases.md`):
 1. **Improper Output Handling:** Validate and sanitize all LLM outputs before passing them to SQL, shell, HTML, or file paths (never `shell=True` or `eval`).
 2. **Scope Agency (`allowed-tools`):** Grant least-privilege tool permissions; require explicit human confirmation for irreversible external actions (deploy, delete, email, payment).
-3. **Retrieval & Authorization Separation:** Enforce user permissions in the database/API layer, never via prompt instructions.
+3. **Retrieval, MCP Bridge & Authorization Separation:** Enforce user permissions in the database/API layer, never via prompt instructions. Use an MCP server only when dynamic tool discovery or multi-agent tool selection is required; otherwise use a direct scoped CLI/client. Authenticate MCP database/backend bridges with OAuth 2.0 or API keys scoped strictly to the required tables/endpoints—never expose full-DB credentials.
 4. **Budget & Iteration Caps:** Bound max turns, max tokens, and API spend to block unbounded consumption (LLM10).
 5. **Zero Secrets in Prompts & Supply-Chain Pinning:** Never place secrets in system prompts; pin models/dependencies by digest and prefer `safetensors` over `pickle`.
 

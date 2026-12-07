@@ -117,10 +117,10 @@ Every feature or view must explicitly account for all 5 states:
 
 - **Micro-interactions:** Buttons and interactive elements must provide immediate tactile visual feedback on `:hover`, `:active`, and `:focus-visible`.
 - **Focus Rings:** Never strip `outline: none` without providing a high-contrast replacement focus ring (e.g., `ring-2 ring-offset-2 ring-primary`).
-- **Animation Physics:** Use natural cubic-bezier spring curves rather than linear transitions:
-  - Micro-transitions (color, border): `150ms ease-out`
+- **Animation Physics:** Use natural cubic-bezier spring curves—**never `linear` easing for spatial movement** (reserve `linear` strictly for continuous progress bars or loaders), and stagger sibling entrances by `50–150ms` (distilled from `LottieFiles/motion-design-skill`):
+  - Light micro-transitions (color, border, hover): `100–250ms ease-out`
   - Small transforms (dropdowns, tooltips): `200ms cubic-bezier(0.16, 1, 0.3, 1)`
-  - Modals / Drawers: `300ms cubic-bezier(0.16, 1, 0.3, 1)`
+  - Heavy / page-level transitions & modals: `300–800ms cubic-bezier(0.16, 1, 0.3, 1)` (cap utility modals at `300ms`)
 - **Reduced Motion:** Always respect `@media (prefers-reduced-motion: reduce)` by falling back to instant opacity crossfades.
 - **Choreographed Entrance & Scroll-Reveal:** Stagger hero copy (`110ms`, `230ms`, `340ms`) and grid cards (`4n+2..4`), and use an `IntersectionObserver` hook with a `data-motion-seen` attribute so newly scrolled cards reveal once without re-triggering. Animate only GPU-composited `transform` and `opacity` properties.
 - **Live In-Browser Motion Tuning:** Only when a project already uses `Anime.js v4` with complex timelines, use its visual timeline tooling for two-way code sync instead of guessing keyframes; never add `Anime.js` or unpinned `npx` tools speculatively.
