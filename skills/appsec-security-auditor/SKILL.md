@@ -27,10 +27,11 @@ description: >-
 +----------------+   +-----------------------------+   +-----------------------------+   +-----------------------------+
 ```
 
+- **Pre-Condition (Authorization & Scope Gate):** Before running active scanners or offensive checks, confirm written authorization and exact IP/domain boundaries (never guess wildcard third-party subdomains); if scope or ownership is ambiguous, stop and ask the user.
 - **Stage 1 — Recon:** Enumerate attack surface: HTTP routes, GraphQL/REST fields, MCP tool schemas, agent prompt entry points, file upload paths, dependency tree, and cloud-IAM grants.
 - **Stage 2 — Scan & Correlate:** Run Semgrep (SAST), Gitleaks (secrets), Trivy (SCA/misconfig), OSV-Scanner (vulns), `ripgrep` fallback. Normalize into severity-ranked tickets with dedup on `file:line:sink`.
 - **Stage 3 — Honeypot & Active Defense:** Deploy ArtexPot-style canaries: fake `/api/admin` routes, fake AWS keys, fake admin JWT, fake internal URLs. Trip on access -> alert + forensic fingerprint. All traffic network-isolated; responses rate-limited.
-- **Stage 4 — Remediate & Verify:** Patch confirmed defects, retrofit guardrails, re-run scanners, and record one-line regression proof per fixed finding.
+- **Stage 4 — Remediate & Verify:** Patch confirmed defects, retrofit guardrails, re-run scanners (including re-verifying Critical/High findings touched by the current remediation), and record one-line regression proof per fixed finding.
 
 ## 3. Domain Standards
 
